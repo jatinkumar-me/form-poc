@@ -1,0 +1,455 @@
+<div class="container">
+  <div class="intake-form-wrapper">
+
+    <!-- Progress Steps -->
+    <div class="progress-steps">
+      <div
+        *ngFor="let step of steps"
+        class="step-item"
+        [class.active]="currentStep === step.number"
+        [class.complete]="getStepStatus(step.number) === 'complete'"
+        [class.accessible]="isStepAccessible(step.number)"
+        (click)="isStepAccessible(step.number) && goToStep(step.number)">
+        <div class="step-circle">
+          <span class="step-icon" *ngIf="getStepStatus(step.number) !== 'complete'">{{ step.icon }}</span>
+          <svg *ngIf="getStepStatus(step.number) === 'complete'" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          </svg>
+        </div>
+        <div class="step-label">
+          <div class="step-number">Step {{ step.number }}</div>
+          <div class="step-title">{{ step.title }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Content -->
+    <div class="form-card">
+      <div class="form-header">
+        <h2>{{ steps[currentStep - 1].title }}</h2>
+        <p class="form-subtitle">Step {{ currentStep }} of {{ maxSteps }}</p>
+      </div>
+
+      <form [formGroup]="form" class="form-content">
+
+        <!-- Step 1: Policy Information -->
+        <div *ngIf="currentStep === 1" class="step-content">
+          <div class="form-group">
+            <label for="policyNumber">Policy Number *</label>
+            <input
+              id="policyNumber"
+              type="text"
+              formControlName="policyNumber"
+              placeholder="Enter policy number"
+              class="form-control">
+            <div class="error-message" *ngIf="form.get('policyNumber')?.invalid && form.get('policyNumber')?.touched">
+              Policy number is required
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="effectiveDate">Effective Date *</label>
+              <input
+                id="effectiveDate"
+                type="date"
+                formControlName="effectiveDate"
+                class="form-control">
+              <div class="error-message" *ngIf="form.get('effectiveDate')?.invalid && form.get('effectiveDate')?.touched">
+                Effective date is required
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="expirationDate">Expiration Date *</label>
+              <input
+                id="expirationDate"
+                type="date"
+                formControlName="expirationDate"
+                class="form-control">
+              <div class="error-message" *ngIf="form.get('expirationDate')?.invalid && form.get('expirationDate')?.touched">
+                Expiration date is required
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Insured Details -->
+        <div *ngIf="currentStep === 2" class="step-content">
+          <div class="form-group" *ngIf="isFieldVisible('businessDescription')">
+            <label for="businessDescription">Business Description *</label>
+            <textarea
+              id="businessDescription"
+              formControlName="businessDescription"
+              placeholder="Describe your business"
+              rows="3"
+              class="form-control"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="insuredName">Insured Name *</label>
+            <input
+              id="insuredName"
+              type="text"
+              formControlName="insuredName"
+              placeholder="Company or individual name"
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="address">Address *</label>
+            <input
+              id="address"
+              type="text"
+              formControlName="address"
+              placeholder="Street address"
+              class="form-control">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="city">City *</label>
+              <input
+                id="city"
+                type="text"
+                formControlName="city"
+                placeholder="City"
+                class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="state">State *</label>
+              <select id="state" formControlName="state" class="form-control">
+                <option value="">Select state</option>
+                <option *ngFor="let state of states" [value]="state.code">{{ state.label }}</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="zip">ZIP Code *</label>
+              <input
+                id="zip"
+                type="text"
+                formControlName="zip"
+                placeholder="ZIP"
+                class="form-control">
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('dotMcNumber')">
+            <label for="dotMcNumber">DOT/MC Number *</label>
+            <input
+              id="dotMcNumber"
+              type="text"
+              formControlName="dotMcNumber"
+              placeholder="DOT/MC Number"
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="contactPerson">Contact Person *</label>
+            <input
+              id="contactPerson"
+              type="text"
+              formControlName="contactPerson"
+              placeholder="Contact person name"
+              class="form-control">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Phone *</label>
+              <input
+                id="phone"
+                type="tel"
+                formControlName="phone"
+                placeholder="+1-555-1234"
+                class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email *</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="email@example.com"
+                class="form-control">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Coverage Details -->
+        <div *ngIf="currentStep === 3" class="step-content">
+          <div class="form-group">
+            <label>Coverage Types *</label>
+            <div class="checkbox-group">
+              <label *ngFor="let type of coverageTypes" class="checkbox-label">
+                <input
+                  type="checkbox"
+                  [checked]="isCoverageTypeSelected(type.code)"
+                  (change)="onCoverageTypeChange($event, type.code)">
+                <span>{{ type.label }}</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('limitPerVehicle')">
+            <label for="limitPerVehicle">Limit per Vehicle *</label>
+            <select id="limitPerVehicle" formControlName="limitPerVehicle" class="form-control">
+              <option value="">Select limit</option>
+              <option *ngFor="let limit of limits" [value]="limit.value">{{ limit.label }}</option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('limitPerOccurrence')">
+            <label for="limitPerOccurrence">Limit per Occurrence *</label>
+            <select id="limitPerOccurrence" formControlName="limitPerOccurrence" class="form-control">
+              <option value="">Select limit</option>
+              <option *ngFor="let limit of limits" [value]="limit.value">{{ limit.label }}</option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('apdPhysicalDamageLimit')">
+            <label for="apdPhysicalDamageLimit">APD Physical Damage Limit *</label>
+            <select id="apdPhysicalDamageLimit" formControlName="apdPhysicalDamageLimit" class="form-control">
+              <option value="">Select limit</option>
+              <option *ngFor="let limit of limits" [value]="limit.value">{{ limit.label }}</option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('limitPerItem')">
+            <label for="limitPerItem">Limit per Item *</label>
+            <select id="limitPerItem" formControlName="limitPerItem" class="form-control">
+              <option value="">Select limit</option>
+              <option *ngFor="let limit of limits" [value]="limit.value">{{ limit.label }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="deductible">Deductible *</label>
+            <select id="deductible" formControlName="deductible" class="form-control">
+              <option value="">Select deductible</option>
+              <option *ngFor="let ded of deductibles" [value]="ded.value">{{ ded.label }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step 4: Risk Information -->
+        <div *ngIf="currentStep === 4" class="step-content">
+          <div class="form-group" *ngIf="isFieldVisible('radiusOfOperation')">
+            <label for="radiusOfOperation">Radius of Operation (miles) *</label>
+            <input
+              id="radiusOfOperation"
+              type="number"
+              formControlName="radiusOfOperation"
+              placeholder="Enter radius in miles"
+              class="form-control">
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('commoditiesHauled')">
+            <label for="commoditiesHauled">Commodities Hauled *</label>
+            <textarea
+              id="commoditiesHauled"
+              formControlName="commoditiesHauled"
+              placeholder="Describe commodities hauled"
+              rows="3"
+              class="form-control"></textarea>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('securityMeasures')">
+            <label for="securityMeasures">Security Measures *</label>
+            <textarea
+              id="securityMeasures"
+              formControlName="securityMeasures"
+              placeholder="Describe security measures (locks, GPS, etc.)"
+              rows="3"
+              class="form-control"></textarea>
+          </div>
+
+          <div class="form-row" *ngIf="isFieldVisible('garagingState')">
+            <div class="form-group">
+              <label for="garagingState">Garaging State *</label>
+              <select id="garagingState" formControlName="garagingState" class="form-control">
+                <option value="">Select state</option>
+                <option *ngFor="let state of states" [value]="state.code">{{ state.label }}</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="primaryGaragingZip">Primary Garaging ZIP *</label>
+              <input
+                id="primaryGaragingZip"
+                type="text"
+                formControlName="primaryGaragingZip"
+                placeholder="ZIP code"
+                class="form-control">
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('maintenanceProgramDocumented')">
+            <label for="maintenanceProgramDocumented">Maintenance Program Documented *</label>
+            <select id="maintenanceProgramDocumented" formControlName="maintenanceProgramDocumented" class="form-control">
+              <option value="">Select</option>
+              <option *ngFor="let option of yesNo" [value]="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('storageLocationSecurity')">
+            <label for="storageLocationSecurity">Storage Location Security *</label>
+            <textarea
+              id="storageLocationSecurity"
+              formControlName="storageLocationSecurity"
+              placeholder="Describe storage location security"
+              rows="3"
+              class="form-control"></textarea>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('territoryOfUse')">
+            <label for="territoryOfUse">Territory of Use *</label>
+            <select id="territoryOfUse" formControlName="territoryOfUse" class="form-control">
+              <option value="">Select territory</option>
+              <option *ngFor="let territory of territories" [value]="territory.value">{{ territory.label }}</option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('formalRecallPlan')">
+            <label for="formalRecallPlan">Formal Recall Plan *</label>
+            <select id="formalRecallPlan" formControlName="formalRecallPlan" class="form-control">
+              <option value="">Select</option>
+              <option *ngFor="let option of yesNo" [value]="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('qualityCertifications')">
+            <label for="qualityCertifications">Quality Certifications *</label>
+            <input
+              id="qualityCertifications"
+              type="text"
+              formControlName="qualityCertifications"
+              placeholder="ISO, etc."
+              class="form-control">
+          </div>
+        </div>
+
+        <!-- Step 5: Exposure Data -->
+        <div *ngIf="currentStep === 5" class="step-content">
+          <div class="form-group" *ngIf="isFieldVisible('vehicleSchedule')">
+            <label for="vehicleSchedule">Vehicle Schedule *</label>
+            <textarea
+              id="vehicleSchedule"
+              formControlName="vehicleSchedule"
+              placeholder="Enter vehicle schedule details or upload CSV in next step"
+              rows="4"
+              class="form-control"></textarea>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('equipmentSchedule')">
+            <label for="equipmentSchedule">Equipment Schedule *</label>
+            <textarea
+              id="equipmentSchedule"
+              formControlName="equipmentSchedule"
+              placeholder="Enter equipment schedule details or upload CSV in next step"
+              rows="4"
+              class="form-control"></textarea>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('annualSalesRevenue')">
+            <label for="annualSalesRevenue">Annual Sales/Revenue *</label>
+            <input
+              id="annualSalesRevenue"
+              type="number"
+              formControlName="annualSalesRevenue"
+              placeholder="Enter annual revenue"
+              class="form-control">
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('productTypes')">
+            <label for="productTypes">Product Types *</label>
+            <textarea
+              id="productTypes"
+              formControlName="productTypes"
+              placeholder="Describe product types"
+              rows="3"
+              class="form-control"></textarea>
+          </div>
+
+          <div class="form-group" *ngIf="isFieldVisible('distributionChannels')">
+            <label for="distributionChannels">Distribution Channels *</label>
+            <textarea
+              id="distributionChannels"
+              formControlName="distributionChannels"
+              placeholder="Describe distribution channels"
+              rows="3"
+              class="form-control"></textarea>
+          </div>
+        </div>
+
+        <!-- Step 6: Required Documents -->
+        <div *ngIf="currentStep === 6" class="step-content">
+          <div class="documents-info">
+            <p>The following documents will be required for this application:</p>
+            <ul class="documents-list">
+              <li>✓ Completed Application (PDF)</li>
+              <li>✓ Loss Runs (3-5 years) (PDF)</li>
+              <li>✓ Vehicle Registration or Equipment Invoices (PDF/JPG)</li>
+              <li>✓ Photos of Vehicles/Equipment (JPG/PNG)</li>
+              <li>○ Optional: Schedule CSV (CSV)</li>
+            </ul>
+            <p class="note">Note: Document upload functionality will be added in the next phase.</p>
+          </div>
+        </div>
+
+        <!-- Step 7: Review & Submit -->
+        <div *ngIf="currentStep === 7" class="step-content">
+          <div class="review-summary">
+            <h3>Application Summary</h3>
+            <p>Please review your information before submitting.</p>
+
+            <div class="summary-section">
+              <h4>Policy Information</h4>
+              <p><strong>Policy Number:</strong> {{ form.get('policyNumber')?.value }}</p>
+              <p><strong>Effective Date:</strong> {{ form.get('effectiveDate')?.value }}</p>
+              <p><strong>Expiration Date:</strong> {{ form.get('expirationDate')?.value }}</p>
+            </div>
+
+            <div class="summary-section">
+              <h4>Insured Details</h4>
+              <p><strong>Name:</strong> {{ form.get('insuredName')?.value }}</p>
+              <p><strong>Address:</strong> {{ form.get('address')?.value }}, {{ form.get('city')?.value }}, {{ form.get('state')?.value }} {{ form.get('zip')?.value }}</p>
+              <p><strong>Contact:</strong> {{ form.get('contactPerson')?.value }}</p>
+              <p><strong>Email:</strong> {{ form.get('email')?.value }}</p>
+              <p><strong>Phone:</strong> {{ form.get('phone')?.value }}</p>
+            </div>
+
+            <div class="summary-section">
+              <h4>Coverage Details</h4>
+              <p><strong>Deductible:</strong> {{ form.get('deductible')?.value }}</p>
+            </div>
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Navigation Buttons -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="prevStep()"
+          [disabled]="currentStep === 1">
+          ← Previous
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="nextStep()"
+          [disabled]="saving || submitting">
+          {{ currentStep === maxSteps ? (submitting ? 'Submitting...' : 'Submit Application') : (saving ? 'Saving...' : 'Next →') }}
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
